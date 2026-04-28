@@ -1,26 +1,26 @@
 require("dotenv").config();
 const express = require("express");
+const cors = require("cors");
+
 const { checkDevice, saveData } = require("./google");
 
 const app = express();
 
-// 🔥 penting: supaya bisa terima cookies besar
+app.use(cors());
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
-// ===============================
-// 🔥 ROOT TEST
-// ===============================
+// ==============================
+// ROOT
+// ==============================
 app.get("/", (req, res) => {
-  res.send("🚀 API RUNNING");
+  res.send("🚀 API ATRBPN ONLINE");
 });
 
-// ===============================
-// 🔍 CHECK DEVICE
-// ===============================
+// ==============================
+// CHECK DEVICE
+// ==============================
 app.post("/check-device", async (req, res) => {
-  console.log("📥 CHECK DEVICE:", req.body);
-
   const { device_id } = req.body;
 
   if (!device_id) {
@@ -29,24 +29,18 @@ app.post("/check-device", async (req, res) => {
 
   try {
     const allowed = await checkDevice(device_id);
-
-    console.log("📤 HASIL:", allowed);
-
     res.json({ allowed });
-
   } catch (err) {
-    console.error("❌ ERROR CHECK DEVICE:", err.message);
+    console.error(err);
     res.status(500).json({ error: "Server error" });
   }
 });
 
-// ===============================
-// 💾 SAVE DATA
-// ===============================
+// ==============================
+// SAVE DATA
+// ==============================
 app.post("/save-data", async (req, res) => {
   const { device_id } = req.body;
-
-  console.log("📥 SAVE DATA:", device_id);
 
   if (!device_id) {
     return res.status(400).json({ error: "device_id kosong" });
@@ -54,34 +48,16 @@ app.post("/save-data", async (req, res) => {
 
   try {
     await saveData(req.body);
-
-    console.log("✅ DATA TERSIMPAN:", device_id);
-
     res.json({ success: true });
-
   } catch (err) {
-    console.error("❌ ERROR SAVE DATA:", err.message);
-
-    res.status(500).json({
-      error: "Gagal simpan",
-      detail: err.message
-    });
+    console.error(err);
+    res.status(500).json({ error: "Gagal simpan" });
   }
 });
 
-// ===============================
-// ❌ GLOBAL ERROR HANDLER
-// ===============================
-app.use((err, req, res, next) => {
-  console.error("💥 GLOBAL ERROR:", err);
-  res.status(500).json({ error: "Internal server error" });
-});
-
-// ===============================
-// 🚀 START SERVER
-// ===============================
-const PORT = 3000;
+// ==============================
+const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-  console.log(`🚀 Server running di http://127.0.0.1:${PORT}`);
+  console.log("🚀 Server jalan di port", PORT);
 });
